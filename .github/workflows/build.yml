@@ -263,6 +263,10 @@ jobs:
           key: ${{ inputs.android_version }}-${{ inputs.kernel_version }}-${{ inputs.sub_level }}-ccache-${{ github.sha }}
           restore-keys: |
             ${{ inputs.android_version }}-${{ inputs.kernel_version }}-${{ inputs.sub_level }}-ccache-
+            
+      - name: Fix GKI defconfig savedefconfig mismatch
+        run:
+          sed -i '/^CONFIG_KALLSYMS_ALL=y$/d' common/arch/arm64/configs/gki_defconfig
 
       # 仅 6.1+ 走 bazel 构建，持久化 --disk_cache 目录以加速后续构建
       - name: 恢复 bazel 磁盘缓存
