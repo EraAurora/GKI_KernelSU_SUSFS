@@ -1516,11 +1516,17 @@ jobs:
           fi
 
           # 为 KernelSU 驱动补齐 DWARF，修复 gendwarfksyms: no debugging information
-          if [ "${{ inputs.ksu_mode }}" != "禁用KSU" ] && [ -d common/drivers/kernelsu ]; then
-            find common/drivers/kernelsu -type f \( -name Makefile -o -name Kbuild \) | while read -r f; do
-              grep -qF 'ccflags-y += -g' "$f" || printf '\nccflags-y += -g\n' >> "$f"
-            done
-            echo "已为 drivers/kernelsu 添加 -g"
+          if [ "${{ inputs.ksu_mode }}" != "禁用KSU" ]; then
+            KSU_DIR="common/drivers/kernelsu"
+            if [ -L "$KSU_DIR" ]; then
+              KSU_DIR=$(readlink -f "$KSU_DIR")
+            fi
+            if [ -d "$KSU_DIR" ]; then
+              find "$KSU_DIR" -type f \( -name Makefile -o -name Kbuild \) | while read -r f; do
+                grep -qF 'ccflags-y += -g' "$f" || printf '\nccflags-y += -g\n' >> "$f"
+              done
+              echo "已为 $KSU_DIR 添加 -g"
+            fi
           fi
 
           CURRENT_SUB="${{ inputs.sub_level }}"
