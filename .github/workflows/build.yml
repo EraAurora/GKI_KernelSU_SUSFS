@@ -263,10 +263,7 @@ jobs:
           key: ${{ inputs.android_version }}-${{ inputs.kernel_version }}-${{ inputs.sub_level }}-ccache-${{ github.sha }}
           restore-keys: |
             ${{ inputs.android_version }}-${{ inputs.kernel_version }}-${{ inputs.sub_level }}-ccache-
-            
-      - name: Fix GKI defconfig savedefconfig mismatch
-        run:
-          sed -i '/^CONFIG_KALLSYMS_ALL=y$/d' common/arch/arm64/configs/gki_defconfig
+
 
       # 仅 6.1+ 走 bazel 构建，持久化 --disk_cache 目录以加速后续构建
       - name: 恢复 bazel 磁盘缓存
@@ -489,6 +486,12 @@ jobs:
           fi
           echo "ACTUAL_SUBLEVEL=$ACTUAL_SUBLEVEL" >> $GITHUB_ENV
           echo "实际子版本号: $ACTUAL_SUBLEVEL"
+            
+      - name: Fix GKI defconfig
+        run: |
+          KDEF=$(find . -path '*/common/arch/arm64/configs/gki_defconfig' | head -n1)
+          echo "fixing: $KDEF"
+          sed -i '/^CONFIG_KALLSYMS_ALL=y$/d' "$KDEF"
 
       # 以同步后的实际 SUBLEVEL 判断，避免对已包含上游修复的 LTS 重复打补丁
       - name: 自动应用 CVE-2026-43499 rtmutex 修复链
